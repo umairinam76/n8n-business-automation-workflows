@@ -1,0 +1,72 @@
+{
+  "name": "CRM follow-up after a voice call",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "00000001-0000-4000-8000-000000000000",
+      "name": "Run example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "00000001-0000-4000-8000-000000000001",
+      "name": "Sample records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{\"id\":\"one\",\"consent\":true,\"contact\":\"c1\"},{\"id\":\"two\",\"consent\":false,\"contact\":\"c2\"},{\"id\":\"three\",\"consent\":true}].map(json => ({json}));"
+      }
+    },
+    {
+      "id": "00000001-0000-4000-8000-000000000002",
+      "name": "Route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(({json:v}, i) => ({json: {id:v.id, decision:!v.contact ? 'review' : v.consent === true ? 'queue_follow_up' : 'no_outreach'},pairedItem:{item:i}}));"
+      }
+    }
+  ],
+  "connections": {
+    "Run example": {
+      "main": [
+        [
+          {
+            "node": "Sample records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample records": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
